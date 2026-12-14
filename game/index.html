@@ -33,6 +33,17 @@ function draw(){
   x.fillStyle='#e63946';x.beginPath();x.arc(bx,by,12,0,7);x.fill();
   x.fillStyle='#fff';x.beginPath();x.arc(bx,by-4,7,0,7);x.fill();
  }
+ // Fish cruising under the surface, so the lake always looks alive.
+ x.font='34px serif';x.globalAlpha=.75;
+ for(let i=0;i<4;i++){
+  const fx=(i*260+t*(1+i*.3))%1020-60, fy=330+i*42+Math.sin(t/16+i*2)*10;
+  x.fillText('🐠',fx,fy);
+ }
+ x.globalAlpha=1;
+ if(state==='bite'){
+  x.fillStyle='#e63946';x.font='bold 54px system-ui';
+  x.fillText('BITE!',620,150);
+ }
  if(fish){
   x.font='64px serif';x.fillText('🐟',fish.x,fish.y);
   x.fillStyle=fish.color;x.font='bold 20px system-ui';x.fillText(fish.name,fish.x-10,fish.y-55);
@@ -62,4 +73,26 @@ $('shop').onclick=()=>{
  if(coins>=30){coins-=30;rod++;$('coins').textContent=coins;$('rod').textContent=rod;$('msg').textContent='Rod upgraded! Longer bite window.'}
  else $('msg').textContent='Need 30 coins to upgrade.';
 };
+// Space casts, then reels: one-key play for keyboard anglers.
+addEventListener('keydown',e=>{
+ if(e.code!=='Space')return;
+ e.preventDefault();
+ if(state==='bite')$('reel').click();
+ else if(state==='idle')$('cast').click();
+});
+// Screenshot/demo states: ?shot=waiting|bite|caught poses the lake
+// (line out, fish on, or a counted catch in the log) for stills.
+const shot=new URLSearchParams(location.search).get('shot');
+if(shot==='waiting'||shot==='bite'){
+ state=shot;$('cast').disabled=true;
+ $('msg').textContent=shot==='bite'?'BITE! Reel now!':'Waiting for a bite…';
+ if(shot==='bite')$('reel').disabled=false;
+}
+if(shot==='caught'){
+ fish={name:'Golden Carp',color:'#ffc300',x:520,y:330};
+ caught=3;coins=85;rod=2;
+ $('count').textContent=caught;$('coins').textContent=coins;$('rod').textContent=rod;
+ $('msg').textContent='Caught Golden Carp +60 coins!';
+ $('log').innerHTML='🐟 Golden Carp (+60)<br>🐟 Koi (+25)<br>🐟 Minnow (+5)<br>';
+}
 </script></body></html>
